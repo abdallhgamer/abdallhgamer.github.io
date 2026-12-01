@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORM DATA | فروشگاه برنامه</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#0b1020;
+ color:white;
+ font-family:Tahoma,Arial;
+}
+header{
+ background:#151d32;
+ padding:20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ position:sticky;
+ top:0;
+ z-index:10;
+}
+.logo{font-size:23px;font-weight:bold;color:#35d6ff}
+header a{color:white;text-decoration:none}
+.hero{
+ margin:20px;
+ padding:35px 20px;
+ border-radius:20px;
+ background:linear-gradient(120deg,#5436db,#087fc5);
+}
+.hero h1{font-size:27px}
+.hero p{line-height:2}
+button,.download{
+ background:#20c997;
+ color:#071321;
+ border:0;
+ padding:12px 20px;
+ border-radius:10px;
+ cursor:pointer;
+ font-weight:bold;
+ text-decoration:none;
+}
+.search{padding:20px}
+input{
+ width:100%;
+ padding:15px;
+ border-radius:12px;
+ border:1px solid #293650;
+ background:#151d32;
+ color:white;
+ outline:none;
+}
+h2{padding:0 20px}
+.apps{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:15px;
+ padding:20px;
+}
+.card{
+ background:#151d32;
+ border:1px solid #273550;
+ border-radius:16px;
+ padding:15px;
+ text-align:center;
+}
+.card img{
+ width:85px;
+ height:85px;
+ border-radius:18px;
+ object-fit:cover;
+ background:#26334e;
+}
+.card h3{font-size:15px}
+.card p{font-size:12px;color:#b9c5d9;line-height:1.8}
+.download{display:block;margin-top:12px}
+footer{
+ text-align:center;
+ padding:30px;
+ background:#151d32;
+ color:#9eabc0;
+ line-height:2.5;
+}
+footer a{color:#35d6ff;text-decoration:none}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">FORM DATA</div>
+ <a href="#apps">برنامه‌ها</a>
+</header>
+
+<section class="hero">
+ <h1>به FORM DATA خوش آمدید 🚀</h1>
+ <p>
+  فروشگاه دانلود برنامه‌های اندرویدی
+  <br>
+  برنامه‌های مورد علاقه‌ات را پیدا و دانلود کن.
+ </p>
+ <a href="#apps" class="download">مشاهده برنامه‌ها</a>
+</section>
+
+<div class="search">
+ <input type="text" id="search"
+ placeholder="🔍 جست‌وجوی برنامه..."
+ oninput="searchApps()">
+</div>
+
+<h2 id="apps">📱 برنامه‌های منتشرشده</h2>
+
+<div class="apps" id="appList">
+
+<div class="card">
+ <img src="https://placehold.co/100x100/26334e/ffffff?text=APP">
+ <h3>نمونه برنامه</h3>
+ <p>این یک برنامه نمونه است. اطلاعات آن را با برنامه خودت جایگزین کن.</p>
+ <a class="download" href="#" onclick="alert('لینک دانلود را تنظیم کن');return false">دانلود برنامه</a>
+</div>
+
+</div>
+
+<footer>
+ <h3>FORM DATA</h3>
+ فروشگاه انتشار و دانلود برنامه
+ <br>
+ ربات ارسال برنامه:
+ <br>
+ <a href="https://rubika.ir/form_data_bot">ورود به ربات روبیکا</a>
+ <br>
+ © 2026 FORM DATA
+</footer>
+
+<script>
+function searchApps(){
+ const value=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll(".card").forEach(card=>{
+  card.style.display=card.innerText.toLowerCase().includes(value)
+  ?"block":"none";
+ });
+}
+</script>
+
+</body>
+</html>
