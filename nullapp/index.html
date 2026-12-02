@@ -9,20 +9,22 @@
 <meta name="description" content="NULL APP؛ فروشگاه انتشار و دانلود برنامه‌های اندرویدی">
 
 <meta property="og:title" content="NULL APP">
-<meta property="og:description" content="فروشگاه انتشار و دانلود برنامه‌های اندرویدی">
+<meta property="og:description" content="فروشگاه دانلود برنامه‌های اندرویدی">
 <meta property="og:image" content="https://cdn.imgurl.ir/uploads/d41625_.jpg">
-<meta property="og:type" content="website">
 
-<link rel="icon" type="image/jpeg" href="https://cdn.imgurl.ir/uploads/d41625_.jpg">
+<link rel="icon" type="image/jpeg"
+href="https://cdn.imgurl.ir/uploads/d41625_.jpg">
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  background:#0b1020;
  color:white;
  font-family:Tahoma,Arial;
 }
+
 header{
  background:#151d32;
  padding:20px;
@@ -33,17 +35,29 @@ header{
  top:0;
  z-index:10;
 }
-.logo{font-size:23px;font-weight:bold;color:#35d6ff}
-header a{color:white;text-decoration:none}
+
+.logo{
+ font-size:23px;
+ font-weight:bold;
+ color:#35d6ff;
+}
+
+header a{
+ color:white;
+ text-decoration:none;
+}
+
 .hero{
  margin:20px;
  padding:35px 20px;
  border-radius:20px;
  background:linear-gradient(120deg,#5436db,#087fc5);
 }
+
 .hero h1{font-size:27px}
 .hero p{line-height:2}
-button,.download{
+
+.download{
  background:#20c997;
  color:#071321;
  border:0;
@@ -52,8 +66,11 @@ button,.download{
  cursor:pointer;
  font-weight:bold;
  text-decoration:none;
+ display:inline-block;
 }
+
 .search{padding:20px}
+
 input{
  width:100%;
  padding:15px;
@@ -63,13 +80,16 @@ input{
  color:white;
  outline:none;
 }
+
 h2{padding:0 20px}
+
 .apps{
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
  gap:15px;
  padding:20px;
 }
+
 .card{
  background:#151d32;
  border:1px solid #273550;
@@ -77,16 +97,22 @@ h2{padding:0 20px}
  padding:15px;
  text-align:center;
 }
+
 .card img{
  width:85px;
  height:85px;
  border-radius:18px;
  object-fit:cover;
- background:#26334e;
 }
+
 .card h3{font-size:15px}
-.card p{font-size:12px;color:#b9c5d9;line-height:1.8}
-.download{display:block;margin-top:12px}
+
+.card p{
+ font-size:12px;
+ color:#b9c5d9;
+ line-height:1.8;
+}
+
 footer{
  text-align:center;
  padding:30px;
@@ -94,52 +120,91 @@ footer{
  color:#9eabc0;
  line-height:2.5;
 }
-footer a{color:#35d6ff;text-decoration:none}
+
+footer a{
+ color:#35d6ff;
+ text-decoration:none;
+}
 </style>
 </head>
+
 <body>
 
 <header>
- <div class="logo">null app</div>
+ <div class="logo">NULL APP</div>
  <a href="#apps">برنامه‌ها</a>
 </header>
 
 <section class="hero">
- <h1> null app خوش آمدید به 🚀</h1>
+ <h1>🚀 به NULL APP خوش آمدید</h1>
+
  <p>
   فروشگاه دانلود برنامه‌های اندرویدی
   <br>
   برنامه‌های مورد علاقه‌ات را پیدا و دانلود کن.
  </p>
- <a href="#apps" class="download">مشاهده برنامه‌ها</a>
+
+ <a href="#apps" class="download">
+  مشاهده برنامه‌ها
+ </a>
 </section>
 
 <div class="search">
- <input type="text" id="search"
- placeholder="🔍 جست‌وجوی برنامه..."
- oninput="searchApps()">
+ <input
+  type="text"
+  id="search"
+  placeholder="🔍 جست‌وجوی برنامه..."
+  oninput="searchApps()">
 </div>
 
 <h2 id="apps">📱 برنامه‌های منتشرشده</h2>
 
 <div class="apps" id="appList">
-  هنوز هیچ برنامه ای انتشار نشده
+
+ <div class="card">
+  <img
+   src="https://cdn.imgurl.ir/uploads/d41625_.jpg"
+   alt="NULL APP">
+
+  <h3>NULL APP</h3>
+
+  <p>
+   این برنامه‌ی اصلی نال اپ است 😇
+   <br>
+   نسخه: v1.0
+  </p>
+
+  <a href="install.html" class="download">
+   دانلود برنامه
+  </a>
+ </div>
+
 </div>
 
 <footer>
- <h3></h3>null app</h3>
+ <h3>NULL APP</h3>
+
  فروشگاه انتشار و دانلود برنامه
+
  <br>
+
  ربات ارسال برنامه:
+
  <br>
- <a href="https://rubika.ir/null_app_bot">ورود به ربات روبیکا</a>
+
+ <a href="https://rubika.ir/null_app_bot">
+  ورود به ربات روبیکا
+ </a>
+
  <br>
- © 2026 null app
+
+ © 2026 NULL APP
 </footer>
 
 <script>
 function searchApps(){
  const value=document.getElementById("search").value.toLowerCase();
+
  document.querySelectorAll(".card").forEach(card=>{
   card.style.display=card.innerText.toLowerCase().includes(value)
   ?"block":"none";
