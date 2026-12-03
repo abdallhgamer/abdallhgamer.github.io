@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABDOLLAH CHAT</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#080b16;
+color:white;
+font-family:tahoma;
+display:flex;
+align-items:center;
+justify-content:center;
+min-height:100vh;
+}
+.box{
+background:#151b30;
+padding:25px;
+width:90%;
+max-width:380px;
+border-radius:20px;
+}
+h2{text-align:center;color:#8b7cff}
+p{text-align:center;color:#aaa}
+input,button{
+width:100%;
+padding:14px;
+margin:8px 0;
+border:0;
+border-radius:10px;
+}
+input{background:#252e49;color:white}
+button{
+background:#795cff;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+#status{color:#20d9ff}
+</style></head><body><div class="box">
+<h2>ABDOLLAH CHAT</h2>
+<p>به پیام‌رسان خوش آمدید</p><input id="username" placeholder="نام کاربری">
+<input id="email" type="email" placeholder="ایمیل">
+<input id="password" type="password" placeholder="رمز عبور"><button onclick="signup()">ثبت نام</button>
+<button onclick="login()">ورود</button>
+
+<div id="status"></div>
+</div><script>
+const URL = "https://dahalqvqzroivmsqozbt.supabase.co";
+
+const KEY = "sb_publishable_bu7u_f9gIQGgkEHUf0ZuHw_9oiUNbyi";
+
+const db = supabase.createClient(URL,KEY);
+
+async function signup(){
+
+const username=document.getElementById("username").value.trim();
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+const statusBox=document.getElementById("status");
+
+if(!username || !email || password.length<6){
+statusBox.innerText="اطلاعات را کامل وارد کنید.";
+return;
+}
+
+const {data,error}=await db.auth.signUp({
+email:email,
+password:password,
+options:{
+data:{username:username}
+}
+});
+
+if(error){
+statusBox.innerText=error.message;
+return;
+}
+
+if(data.session){
+location.href="chat.html";
+}else{
+statusBox.innerText="ثبت نام انجام شد. ایمیل خود را تأیید کنید.";
+}
+}
+
+async function login(){
+
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+const statusBox=document.getElementById("status");
+
+const {data,error}=await db.auth.signInWithPassword({
+email:email,
+password:password
+});
+
+if(error){
+statusBox.innerText=error.message;
+return;
+}
+
+location.href="chat.html";
+}
+</script></body>
+</html>
