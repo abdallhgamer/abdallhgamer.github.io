@@ -1,0 +1,359 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABDOLLAH CHAT</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:#080b16;
+color:white;
+font-family:tahoma;
+}
+
+header{
+background:#151b30;
+padding:18px;
+text-align:center;
+font-weight:bold;
+color:#9b8cff;
+}
+
+.container{
+padding:15px;
+max-width:650px;
+margin:auto;
+}
+
+input,button{
+padding:13px;
+border:0;
+border-radius:10px;
+}
+
+input{
+background:#222b43;
+color:white;
+}
+
+button{
+background:#795cff;
+color:white;
+cursor:pointer;
+}
+
+.search{
+width:100%;
+margin:10px 0;
+}
+
+.user{
+display:flex;
+align-items:center;
+gap:12px;
+background:#171e32;
+padding:12px;
+border-radius:12px;
+margin:8px 0;
+cursor:pointer;
+}
+
+.avatar{
+width:43px;
+height:43px;
+border-radius:50%;
+object-fit:cover;
+background:#333;
+}
+
+#messages{
+height:40vh;
+overflow-y:auto;
+background:#11182a;
+padding:12px;
+border-radius:15px;
+margin:15px 0;
+}
+
+.msg{
+background:#283451;
+padding:12px;
+margin:8px 0;
+border-radius:12px;
+max-width:85%;
+overflow-wrap:anywhere;
+}
+
+.mine{
+background:#493c80;
+margin-right:auto;
+}
+
+.msg img{
+max-width:100%;
+border-radius:10px;
+margin-top:8px;
+}
+
+.row{
+display:flex;
+gap:7px;
+margin-top:8px;
+}
+
+.row input{
+flex:1;
+min-width:0;
+}
+
+a{color:#9b8cff}
+
+</style></head><body><header>💬 ABDOLLAH CHAT</header><div class="container"><h3>جست‌وجوی کاربران</h3><input
+id="search"
+class="search"
+placeholder="نام کاربری را جست‌وجو کنید..."
+oninput="loadUsers()">
+
+<div id="users">در حال دریافت کاربران...</div><hr><h3 id="chatTitle">یک کاربر انتخاب کنید</h3><div id="messages"></div><div class="row">
+<input id="message" placeholder="متن پیام...">
+</div><div class="row">
+<input id="imageLink" placeholder="لینک مستقیم عکس (اختیاری)">
+<button onclick="sendMessage()">ارسال</button>
+</div><br><a href="profile.html">پروفایل من</a>
+
+<br><br>
+
+<button onclick="logout()">خروج از حساب</button>
+
+</div><script>
+
+const URL="https://dahalqvqzroivmsqozbt.supabase.co";
+
+const KEY="sb_publishable_bu7u_f9gIQGgkEHUf0ZuHw_9oiUNbyi";
+
+const db=supabase.createClient(URL,KEY);
+
+let me=null;
+let selectedUser=null;
+let subscription=null;
+
+function safeImage(url){
+try{
+const u=new URL(url);
+return u.protocol==="https:" ? u.href : null;
+}catch(e){
+return null;
+}
+}
+
+async function start(){
+
+const {data,error}=await db.auth.getUser();
+
+if(error || !data.user){
+location.href="index.html";
+return;
+}
+
+me=data.user;
+
+loadUsers();
+}
+
+async function loadUsers(){
+
+if(!me)return;
+
+const search=document.getElementById("search").value.trim();
+
+let query=db
+.from("profiles")
+.select("id,username,avatar_url")
+.neq("id",me.id)
+.order("username");
+
+if(search){
+query=query.ilike("username","%"+search+"%");
+}
+
+const {data,error}=await query;
+
+const box=document.getElementById("users");
+
+if(error){
+box.innerText=error.message;
+return;
+}
+
+box.innerHTML="";
+
+data.forEach(user=>{
+
+const item=document.createElement("div");
+item.className="user";
+
+const img=document.createElement("img");
+img.className="avatar";
+img.src=safeImage(user.avatar_url || "") || "https://placehold.co/100x100/252e49/ffffff?text=User";
+
+const name=document.createElement("span");
+name.textContent=user.username;
+
+item.appendChild(img);
+item.appendChild(name);
+
+item.onclick=()=>openChat(user);
+
+box.appendChild(item);
+
+});
+}
+
+async function openChat(user){
+
+selectedUser=user;
+
+document.getElementById("chatTitle").innerText=
+"گفت‌وگو با "+user.username;
+
+if(subscription){
+await db.removeChannel(subscription);
+subscription=null;
+}
+
+await loadMessages();
+
+subscription=db.channel("messages-"+me.id+"-"+user.id)
+
+.on("postgres_changes",{
+event:"INSERT",
+schema:"public",
+table:"messages"
+},payload=>{
+
+const m=payload.new;
+
+if(
+(m.sender_id===me.id && m.receiver_id===user.id) ||
+(m.sender_id===user.id && m.receiver_id===me.id)
+){
+loadMessages();
+}
+
+})
+
+.subscribe();
+}
+
+async function loadMessages(){
+
+if(!selectedUser)return;
+
+const {data,error}=await db
+.from("messages")
+.select("*")
+.or(
+`and(sender_id.eq.${me.id},receiver_id.eq.${selectedUser.id}),and(sender_id.eq.${selectedUser.id},receiver_id.eq.${me.id})`
+)
+.order("created_at",{ascending:true});
+
+if(error){
+alert(error.message);
+return;
+}
+
+const box=document.getElementById("messages");
+box.innerHTML="";
+
+data.forEach(m=>{
+
+const div=document.createElement("div");
+
+div.className="msg";
+
+if(m.sender_id===me.id){
+div.classList.add("mine");
+}
+
+if(m.content){
+const text=document.createElement("div");
+text.textContent=m.content;
+div.appendChild(text);
+}
+
+if(m.image_url){
+
+const url=safeImage(m.image_url);
+
+if(url){
+const img=document.createElement("img");
+img.src=url;
+img.alt="تصویر پیام";
+img.loading="lazy";
+div.appendChild(img);
+}
+}
+
+box.appendChild(div);
+
+});
+
+box.scrollTop=box.scrollHeight;
+}
+
+async function sendMessage(){
+
+if(!selectedUser){
+alert("ابتدا یک کاربر انتخاب کنید.");
+return;
+}
+
+const content=document.getElementById("message").value.trim();
+
+const image=safeImage(
+document.getElementById("imageLink").value.trim()
+);
+
+const rawImage=document.getElementById("imageLink").value.trim();
+
+if(!content && !rawImage){
+return;
+}
+
+if(rawImage && !image){
+alert("لینک عکس باید معتبر و با https شروع شود.");
+return;
+}
+
+const {error}=await db
+.from("messages")
+.insert({
+sender_id:me.id,
+receiver_id:selectedUser.id,
+content:content || null,
+image_url:image
+});
+
+if(error){
+alert(error.message);
+return;
+}
+
+document.getElementById("message").value="";
+document.getElementById("imageLink").value="";
+
+await loadMessages();
+}
+
+async function logout(){
+
+await db.auth.signOut();
+
+location.href="index.html";
+}
+
+start();
+
+</script></body>
+</html>
