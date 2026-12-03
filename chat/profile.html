@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>پروفایل من</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+body{
+background:#080b16;
+color:white;
+font-family:tahoma;
+text-align:center;
+padding:25px;
+}
+
+.box{
+background:#171d32;
+padding:25px;
+border-radius:20px;
+max-width:400px;
+margin:auto;
+}
+
+.avatar{
+width:110px;
+height:110px;
+border-radius:50%;
+object-fit:cover;
+background:#333;
+}
+
+input,button{
+width:100%;
+padding:14px;
+margin:8px 0;
+border:0;
+border-radius:10px;
+box-sizing:border-box;
+}
+
+input{
+background:#252e49;
+color:white;
+}
+
+button{
+background:#795cff;
+color:white;
+}
+
+a{color:#9b8cff}
+</style></head><body><div class="box"><h2>پروفایل من</h2><img id="avatar" class="avatar"
+src="https://placehold.co/150x150">
+
+<p id="email"></p><input id="username" placeholder="نام کاربری"><input id="avatarLink" placeholder="لینک مستقیم عکس پروفایل"><button onclick="save()">ذخیره تغییرات</button>
+
+<p id="status"></p><a href="chat.html">بازگشت به پیام‌رسان</a>
+
+</div><script>
+
+const URL="https://dahalqvqzroivmsqozbt.supabase.co";
+
+const KEY="sb_publishable_bu7u_f9gIQGgkEHUf0ZuHw_9oiUNbyi";
+
+const db=supabase.createClient(URL,KEY);
+
+let user=null;
+
+function safeImage(value){
+try{
+const u=new URL(value);
+return u.protocol==="https:" ? u.href : null;
+}catch(e){
+return null;
+}
+}
+
+async function start(){
+
+const {data,error}=await db.auth.getUser();
+
+if(error || !data.user){
+location.href="index.html";
+return;
+}
+
+user=data.user;
+
+document.getElementById("email").innerText=user.email;
+
+const {data:profile,error:profileError}=await db
+.from("profiles")
+.select("*")
+.eq("id",user.id)
+.maybeSingle();
+
+if(profileError){
+document.getElementById("status").innerText=profileError.message;
+return;
+}
+
+if(profile){
+
+document.getElementById("username").value=profile.username || "";
+
+document.getElementById("avatarLink").value=profile.avatar_url || "";
+
+document.getElementById("avatar").src=
+safeImage(profile.avatar_url || "") ||
+"https://placehold.co/150x150";
+
+}
+}
+
+async function save(){
+
+const username=document.getElementById("username").value.trim();
+
+const rawImage=document.getElementById("avatarLink").value.trim();
+
+const avatar=rawImage ? safeImage(rawImage) : null;
+
+const statusBox=document.getElementById("status");
+
+if(!username){
+statusBox.innerText="نام کاربری را وارد کنید.";
+return;
+}
+
+if(rawImage && !avatar){
+statusBox.innerText="لینک عکس باید معتبر و با https شروع شود.";
+return;
+}
+
+const {error}=await db
+.from("profiles")
+.update({
+username:username,
+avatar_url:avatar
+})
+.eq("id",user.id);
+
+if(error){
+statusBox.innerText=error.message;
+return;
+}
+
+document.getElementById("avatar").src=
+avatar || "https://placehold.co/150x150";
+
+statusBox.innerText="پروفایل ذخیره شد.";
+}
+
+start();
+
+</script></body>
+</html>
