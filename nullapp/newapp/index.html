@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101225">
+<link rel="manifest" href="manifest.json">
+<title>NULL APP MAKER</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090b18;color:#f5f5ff;font-family:Tahoma,Arial,sans-serif}
+main{max-width:620px;margin:25px auto;padding:18px}
+.card{background:#15182b;border:1px solid #292d49;border-radius:20px;padding:22px;box-shadow:0 12px 35px #0005}
+h1{margin:0 0 8px;color:#a995ff}p{color:#c4c6dc;line-height:1.9}
+label{display:block;margin:16px 0 7px;color:#e3e3f5}
+input,textarea{width:100%;padding:13px;border-radius:11px;border:1px solid #383d60;background:#0d1020;color:white;font:inherit}
+textarea{min-height:90px;resize:vertical}
+button{width:100%;border:0;border-radius:12px;padding:14px;margin-top:16px;background:#8064ff;color:white;font: bold 16px Tahoma;cursor:pointer}
+button.secondary{background:#27304b}button:disabled{opacity:.5}
+#preview{width:82px;height:82px;object-fit:cover;border-radius:18px;background:#252943;margin-top:10px}
+#status{white-space:pre-wrap;color:#8ef0c2;margin-top:14px;line-height:1.8}
+.note{font-size:13px;color:#aeb3d0}
+</style>
+</head>
+<body>
+<main><section class="card">
+<h1>NULL APP MAKER</h1>
+<p>مشخصات برنامه اندرویدی خودت را وارد کن و فایل پروژه را بساز.</p>
+<label for="appName">نام برنامه</label>
+<input id="appName" maxlength="40" placeholder="مثلاً برنامه من">
+<label for="packageName">شناسه برنامه (Package name)</label>
+<input id="packageName" value="com.example.myapp" placeholder="com.example.myapp">
+<label for="description">توضیحات برنامه</label>
+<textarea id="description" maxlength="300" placeholder="توضیحات برنامه..."></textarea>
+<label for="iconFile">انتخاب آیکون (PNG یا JPG)</label>
+<input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp">
+<img id="preview" alt="پیش‌نمایش آیکون">
+<button id="make">ساخت و دانلود پروژه اندروید (ZIP)</button>
+<button id="install" class="secondary" hidden>نصب NULL APP MAKER</button>
+<div id="status"></div>
+<p class="note">این ابزار یک پروژه واقعی Android Studio تولید می‌کند. برای تبدیل پروژه به APK باید ZIP را در Android Studio باز و Build APK اجرا کنی. خود فایل HTML مستقیماً APK نمی‌سازد.</p>
+</section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let iconData=null;
+$('iconFile').addEventListener('change',e=>{
+ const f=e.target.files[0]; if(!f)return;
+ if(f.size>5*1024*1024){$('status').textContent='حجم آیکون باید کمتر از ۵ مگابایت باشد.';return;}
+ iconData=f;
+ $('preview').src=URL.createObjectURL(f);
+});
+function xml(s){return s.replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));}
+function java(s){return s.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\r?\n/g,'\\n');}
+$('make').addEventListener('click',async()=>{
+ const name=$('appName').value.trim();
+ const pkg=$('packageName').value.trim();
+ const desc=$('description').value.trim();
+ if(!name){$('status').textContent='نام برنامه را وارد کن.';return;}
+ if(!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/.test(pkg)){
+  $('status').textContent='شناسه باید مثل com.example.myapp باشد.';return;
+ }
+ if(typeof JSZip==='undefined'){$('status').textContent='کتابخانه ساخت ZIP بارگذاری نشد؛ اینترنت را بررسی کن.';return;}
+ $('make').disabled=true;$('status').textContent='در حال ساخت فایل‌های پروژه...';
+ try{
+  const zip=new JSZip();
+  const appId=pkg;
+  const path=appId.replace(/\./g,'/');
+  zip.file('settings.gradle',`pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = "GeneratedApp"\ninclude ':app'\n`);
+  zip.file('build.gradle',`plugins {\n    id 'com.android.application' version '8.7.3' apply false\n}\n`);
+  zip.file('gradle.properties',`org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\n`);
+  zip.file('app/build.gradle',`plugins { id 'com.android.application' }\n\nandroid {\n    namespace '${appId}'\n    compileSdk 35\n    defaultConfig {\n        applicationId '${appId}'\n        minSdk 23\n        targetSdk 35\n        versionCode 1\n        versionName '1.0'\n    }\n}\n`);
+  zip.file('app/src/main/AndroidManifest.xml',`<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:allowBackup="true" android:label="${xml(name)}" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:icon="@drawable/app_icon"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>`);
+  zip.file(`app/src/main/java/${path}/MainActivity.java`,`package ${appId};\n\nimport android.app.Activity;\nimport android.os.Bundle;\nimport android.view.Gravity;\nimport android.widget.LinearLayout;\nimport android.widget.TextView;\n\npublic class MainActivity extends Activity {\n @Override public void onCreate(Bundle savedInstanceState) {\n  super.onCreate(savedInstanceState);\n  LinearLayout box = new LinearLayout(this);\n  box.setOrientation(LinearLayout.VERTICAL);\n  box.setGravity(Gravity.CENTER);\n  box.setPadding(24,24,24,24);\n  TextView title = new TextView(this);\n  title.setText("${java(name)}");\n  title.setTextSize(26);\n  title.setGravity(Gravity.CENTER);\n  box.addView(title);\n  TextView info = new TextView(this);\n  info.setText("${java(desc || 'برنامه با NULL APP MAKER ساخته شده است.')}");\n  info.setTextSize(16);\n  info.setGravity(Gravity.CENTER);\n  box.addView(info);\n  setContentView(box);\n }\n}\n`);
+  if(iconData){
+   const bytes=await iconData.arrayBuffer();
+   zip.file('app/src/main/res/drawable-nodpi/app_icon.png',bytes);
+  }else{
+   // A tiny valid PNG placeholder
+   const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l1sAAAAASUVORK5CYII=';
+   zip.file('app/src/main/res/drawable-nodpi/app_icon.png',Uint8Array.from(atob(png),c=>c.charCodeAt(0)));
+  }
+  zip.file('README_FA.txt',`نام برنامه: ${name}\nشناسه: ${pkg}\nتوضیحات: ${desc}\n\nروش ساخت APK:\n1) فایل ZIP را از حالت فشرده خارج کن.\n2) پوشه را با Android Studio باز کن.\n3) صبر کن Gradle Sync تمام شود.\n4) از منوی Build گزینه Build APK(s) را انتخاب کن.\n\nاین پروژه برای ساخت APK به Android Studio، JDK و Android SDK نیاز دارد.\n`);
+  const blob=await zip.generateAsync({type:'blob'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='NULL_APP_PROJECT.zip';a.click();
+  URL.revokeObjectURL(url);
+  $('status').textContent='پروژه ساخته شد و دانلود شروع شد. برای APK آن را در Android Studio کامپایل کن.';
+ }catch(err){$('status').textContent='خطا در ساخت پروژه: '+err.message;}
+ $('make').disabled=false;
+});
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('install').hidden=false;});
+$('install').addEventListener('click',async()=>{
+ if(!deferredPrompt){$('status').textContent='از منوی مرورگر گزینه Add to Home screen / افزودن به صفحه اصلی را بزن.';return;}
+ deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;
+});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>
