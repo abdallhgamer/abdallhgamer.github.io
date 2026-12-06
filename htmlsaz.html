@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لینک ساز HTML</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#080b16;
+color:white;
+font-family:tahoma;
+}
+header{
+background:#151a2c;
+padding:22px;
+text-align:center;
+border-bottom:2px solid #7655ff;
+}
+header h2{color:#8e75ff;margin:0}
+.container{
+max-width:900px;
+margin:20px auto;
+padding:15px;
+}
+.box{
+background:#151a2c;
+padding:20px;
+border-radius:15px;
+margin-bottom:18px;
+}
+label{
+display:block;
+margin:15px 0 8px;
+}
+input,textarea{
+width:100%;
+padding:13px;
+border-radius:9px;
+border:1px solid #343b58;
+background:#090e20;
+color:white;
+outline:none;
+}
+textarea{height:100px;resize:vertical}
+button{
+border:0;
+padding:13px;
+border-radius:9px;
+background:#7957ff;
+color:white;
+font-weight:bold;
+cursor:pointer;
+margin-top:12px;
+width:100%;
+}
+button:hover{background:#6240e9}
+.green{background:#159e70}
+.blue{background:#087fc7}
+#preview{
+background:white;
+color:#222;
+min-height:180px;
+padding:20px;
+border-radius:12px;
+overflow-wrap:anywhere;
+}
+#preview img{max-width:100%}
+#preview a{
+display:inline-block;
+background:#7957ff;
+color:white;
+padding:12px 20px;
+border-radius:8px;
+text-decoration:none;
+margin-top:10px;
+}
+small{color:#aaa}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🔗 لینک ساز HTML</h2>
+<p>ساخت صفحات وب بدون کدنویسی</p>
+</header>
+
+<div class="container">
+
+<div class="box">
+
+<h3>🛠️ ساخت صفحه جدید</h3>
+
+<label>عنوان صفحه</label>
+<input id="title" placeholder="مثلاً سایت من">
+
+<label>متن صفحه</label>
+<textarea id="text" placeholder="متن خود را بنویسید..."></textarea>
+
+<label>آدرس تصویر</label>
+<input id="image" placeholder="https://example.com/image.jpg">
+
+<label>متن دکمه</label>
+<input id="btntext" placeholder="ورود به سایت">
+
+<label>لینک دکمه</label>
+<input id="btnlink" placeholder="https://example.com">
+
+<label>رنگ پس زمینه</label>
+<input type="color" id="color" value="#ffffff">
+
+<button onclick="makePage()">ساخت صفحه و پیش‌نمایش</button>
+
+</div>
+
+<div class="box">
+
+<h3>👁️ پیش‌نمایش صفحه</h3>
+
+<div id="preview">
+صفحه شما اینجا نمایش داده می‌شود.
+</div>
+
+</div>
+
+<div class="box">
+
+<h3>📦 دریافت خروجی</h3>
+
+<button class="green" onclick="downloadHTML()">
+⬇️ دانلود فایل HTML
+</button>
+
+<button class="blue" onclick="copyHTML()">
+📋 کپی کد HTML
+</button>
+
+<p id="status"></p>
+
+</div>
+
+</div>
+
+<script>
+
+let finalHTML="";
+
+function escapeHTML(value){
+return value.replace(/[&<>"']/g,function(c){
+return {
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c];
+});
+}
+
+function makePage(){
+
+let title=escapeHTML(document.getElementById("title").value || "صفحه من");
+let text=escapeHTML(document.getElementById("text").value);
+let image=document.getElementById("image").value.trim();
+let btntext=escapeHTML(document.getElementById("btntext").value);
+let btnlink=document.getElementById("btnlink").value.trim();
+let color=document.getElementById("color").value;
+
+let safeImage="";
+let safeLink="";
+
+try{
+if(image){
+let u=new URL(image);
+if(u.protocol==="https:" || u.protocol==="http:"){
+safeImage=u.href;
+}
+}
+}catch(e){}
+
+try{
+if(btnlink){
+let u=new URL(btnlink);
+if(u.protocol==="https:" || u.protocol==="http:"){
+safeLink=u.href;
+}
+}
+}catch(e){}
+
+let content=`
+<h1>${title}</h1>
+<p>${text.replace(/\n/g,"<br>")}</p>
+${safeImage ? `<img src="${escapeHTML(safeImage)}" alt="تصویر">` : ""}
+${safeLink && btntext ? `<p><a href="${escapeHTML(safeLink)}">${btntext}</a></p>` : ""}
+`;
+
+document.getElementById("preview").style.background=color;
+document.getElementById("preview").innerHTML=content;
+
+finalHTML=`<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title>
+<style>
+body{
+font-family:tahoma;
+background:${color};
+padding:30px;
+text-align:center;
+color:#222;
+}
+img{max-width:100%;border-radius:12px}
+a{
+display:inline-block;
+background:#7957ff;
+color:white;
+padding:13px 25px;
+border-radius:9px;
+text-decoration:none;
+}
+</style>
+</head>
+<body>
+${content}
+</body>
+</html>`;
+
+document.getElementById("status").innerText="صفحه ساخته شد!";
+}
+
+function downloadHTML(){
+
+if(!finalHTML){
+makePage();
+}
+
+let blob=new Blob([finalHTML],{
+type:"text/html;charset=utf-8"
+});
+
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="my-page.html";
+a.click();
+
+URL.revokeObjectURL(a.href);
+
+}
+
+function copyHTML(){
+
+if(!finalHTML){
+makePage();
+}
+
+navigator.clipboard.writeText(finalHTML).then(()=>{
+document.getElementById("status").innerText="کد HTML کپی شد!";
+}).catch(()=>{
+document.getElementById("status").innerText="کپی خودکار انجام نشد.";
+});
+
+}
+
+</script>
+
+</body>
+</html>
